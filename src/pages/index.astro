@@ -98,8 +98,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     pointer-events: none;
   }
   .sketch-awake {
-    mix-blend-mode: multiply;
-    filter: contrast(1.08);
+    display: block;
   }
   .sketch-sleep,
   .sleep-z {
@@ -110,8 +109,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   :global(:root[data-theme='dark']) .sketch-sleep {
     display: block;
-    filter: invert(1) contrast(1.08) brightness(0.92);
-    mix-blend-mode: screen;
   }
   :global(:root[data-theme='dark']) .sleep-z {
     display: block;
@@ -120,8 +117,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin: 0;
     pointer-events: none;
     user-select: none;
-    filter: invert(1) contrast(1.08) brightness(0.92);
-    mix-blend-mode: screen;
     animation: zFloat 3s ease-in-out infinite;
   }
   .z1 {
