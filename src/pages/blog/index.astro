@@ -5,6 +5,9 @@ import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmtMonthYear = (d: Date) =>
+  `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 ---
 
 <BaseLayout title="Blog">
@@ -20,7 +23,7 @@ const posts = (await getCollection('blog'))
                   <span class="blog-title" lang={post.data.lang}>
                     {post.data.title}
                   </span>
-                  <span class="blog-date">{post.data.date.getFullYear()}</span>
+                  <span class="blog-date">{fmtMonthYear(post.data.date)}</span>
                 </div>
               </a>
             </div>
@@ -81,6 +84,7 @@ const posts = (await getCollection('blog'))
   .blog-page {
     flex: 1;
     min-width: 0;
+    padding-top: calc(var(--grid-size) * 1.5);
   }
 
   .highlight-list {

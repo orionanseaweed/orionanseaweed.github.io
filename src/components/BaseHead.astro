@@ -20,7 +20,7 @@ const ogImage = new URL(image, SITE.url);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
 {description && <meta name="description" content={description} />}
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#111111" />
 
 <script is:inline>
   (function () {
@@ -29,8 +29,8 @@ const ogImage = new URL(image, SITE.url);
         var saved = localStorage.getItem('theme');
         if (saved === 'dark' || saved === 'light') return saved;
       } catch (e) {}
-      // Default to the white paper look (like huozhi.im); dark only when chosen via the toggle.
-      return 'light';
+      // Default to dark mode; light mode when chosen via the toggle.
+      return 'dark';
     }
 
     document.documentElement.dataset.theme = getPreferredTheme();

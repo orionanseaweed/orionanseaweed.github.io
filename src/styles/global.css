@@ -11,13 +11,13 @@
   --page-inline-padding: calc(var(--grid-size) / 2);
   --radius-width: 12px;
 
-  --theme-color: #f98f78;
+  --theme-color: #1d74a8;
   --page-background: #ffffff;
   --text-primary: #000000cc;
   --text-secondary: #666666;
   --text-muted: #737373;
   --surface-hover: #0000000d;
-  --code-background: #e6c4b51f;
+  --code-background: #1d74a814;
   --quote-background: #f7f6f6;
   --hr-color: #00000033;
   --nav-active-color: #b1afa7;
@@ -51,7 +51,7 @@
   --muted: var(--text-muted);
   --faint: #a3a3a3;
   --accent: var(--theme-color);
-  --accent-hover: #e8735a;
+  --accent-hover: #155a84;
   --link: var(--text-primary);
   --link-hover: var(--theme-color);
   --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
@@ -61,18 +61,19 @@
 
 :root[data-theme='dark'] {
   --grid-line-color: #ffffff0d;
+  --theme-color: #56b4e9;
   --page-background: #111111;
   --text-primary: #ffffffd9;
   --text-secondary: #a3a3a3;
   --text-muted: #8a8a8a;
   --surface-hover: #ffffff12;
-  --code-background: #f98f781a;
+  --code-background: #56b4e91a;
   --quote-background: #1a1a1a;
   --hr-color: #ffffff2e;
   --nav-active-color: #5f5e5a;
   --nav-shadow: #00000066;
   --ink-base-color: #e5e5e5;
-  --selection-bg: #f98f78;
+  --selection-bg: #1d74a8;
 
   --bg-elevated: #1a1a1a;
   --bg-subtle: #202020;
@@ -161,7 +162,7 @@
   font-family: var(--font-mono);
 }
 
-/* Small uppercase mono label (e.g. "WRITING", "< Writing") */
+/* Small uppercase mono label (e.g. "< Blog") */
 .overview-title {
   display: block;
   margin: 0 0 calc(var(--grid-size) / 2);

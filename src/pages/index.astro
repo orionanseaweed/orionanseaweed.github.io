@@ -6,7 +6,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="home-story">
     <div class="home-intro">
       <div class="about">
-        <p class="ink-text">Siêu cấp <b>cục đá</b>, 90% cơ thể là ngủ.</p>
+        <p>Siêu cấp <b>cục đá</b>, 90% cơ thể là ngủ.</p>
       </div>
     </div>
 
@@ -34,36 +34,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </div>
 </BaseLayout>
 
-<script>
-  // Ink spotlight that follows the cursor across the bio text (like huozhi.im).
-  const w = window as Window & { __inkBound?: boolean };
-  if (!w.__inkBound) {
-    w.__inkBound = true;
-    let raf = 0;
-    document.addEventListener(
-      'pointermove',
-      (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const el = document.querySelector<HTMLElement>('.about .ink-text');
-          if (!el) return;
-          const r = el.getBoundingClientRect();
-          const pad = 32;
-          const inside =
-            e.clientX >= r.left - pad &&
-            e.clientX <= r.right + pad &&
-            e.clientY >= r.top - pad &&
-            e.clientY <= r.bottom + pad;
-          el.style.setProperty('--ink-x', inside ? `${e.clientX - r.left}px` : '-999px');
-          el.style.setProperty('--ink-y', inside ? `${e.clientY - r.top}px` : '50%');
-        });
-      },
-      { passive: true },
-    );
-  }
-</script>
-
 <style>
   .home-story {
     --home-drop: clamp(16px, 4svh, 40px);
@@ -86,48 +56,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .about p {
     margin: 0;
     line-height: var(--grid-size);
-    cursor: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")
-        8 8,
-      auto;
+    color: var(--ink-base-color);
   }
   .about b {
     font-weight: 600;
-  }
-
-  .ink-text {
-    --ink-x: -999px;
-    --ink-y: 50%;
-    --ink-color: var(--theme-color);
-    --ink-core-size: 0.75em;
-    --ink-fade-size: 1.15em;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    background-image: radial-gradient(
-      circle at var(--ink-x) var(--ink-y),
-      var(--ink-color) 0,
-      var(--ink-color) var(--ink-core-size),
-      var(--ink-base-color) var(--ink-fade-size)
-    );
-    background-size: 100% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .about .ink-text {
-      animation: about-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
-    }
-  }
-  @keyframes about-settle {
-    0% {
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      filter: none;
-      transform: none;
-    }
   }
 
   /* Illustration: grid shows through, except under the head/body + blanket */
@@ -237,11 +169,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ink-text {
-      color: var(--ink-base-color);
-      -webkit-text-fill-color: currentColor;
-      background: none;
-    }
     :global(:root[data-theme='dark']) .sleep-z {
       animation: none;
       opacity: 0.9;

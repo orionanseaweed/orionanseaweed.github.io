@@ -1,1 +1,1 @@
-Thanks to [huozhi](https://huozhi.im/) for the template.
+Design inspired by [huozhi](https://huozhi.im/).
