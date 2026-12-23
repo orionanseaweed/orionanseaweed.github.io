@@ -1,0 +1,406 @@
+<div
+  id="site-search-modal"
+  class="smodal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Tìm kiếm"
+  transition:persist="site-search-modal"
+  hidden
+>
+  <div class="smodal-backdrop" data-smodal-close></div>
+
+  <div class="smodal-panel">
+    <div class="smodal-head">
+      <svg class="smodal-search-ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="site-search-input"
+        class="smodal-input"
+        type="search"
+        placeholder="Tìm bài viết, ảnh..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Tìm bài viết, ảnh"
+      />
+      <button class="smodal-close" type="button" data-smodal-close aria-label="Đóng (Esc)">
+        Esc
+      </button>
+    </div>
+
+    <div class="smodal-body" id="site-search-results">
+      <p class="smodal-hint">Gõ từ khóa để tìm trong bài viết và ảnh.</p>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    if (window.__siteSearchInit) return;
+    window.__siteSearchInit = true;
+
+    var modal = document.getElementById('site-search-modal');
+    var input = document.getElementById('site-search-input');
+    var resultsEl = document.getElementById('site-search-results');
+
+    if (!modal || !input || !resultsEl) return;
+
+    var indexCache = null;
+    var loadingPromise = null;
+    var activeIdx = -1;
+
+    function norm(s) {
+      return String(s == null ? '' : s)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase();
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function loadIndex() {
+      if (indexCache) return Promise.resolve(indexCache);
+      if (loadingPromise) return loadingPromise;
+      loadingPromise = fetch('/search-index.json')
+        .then(function (r) {
+          if (!r.ok) throw new Error('Failed to fetch search index');
+          return r.json();
+        })
+        .then(function (data) {
+          indexCache = data.map(function (item) {
+            var haystack =
+              item.type === 'blog'
+                ? [item.title, item.subtitle, item.series, (item.tags || []).join(' '), item.bodyText, item.date].join(' ')
+                : [item.title, item.caption, item.date, item.location, item.camera, item.credit].join(' ');
+            return Object.assign({}, item, { _norm: norm(haystack) });
+          });
+          return indexCache;
+        })
+        .catch(function () {
+          loadingPromise = null;
+          return [];
+        });
+      return loadingPromise;
+    }
+
+    function renderResults(query) {
+      activeIdx = -1;
+      var q = norm(query).trim();
+      if (!q) {
+        resultsEl.innerHTML = '<p class="smodal-hint">Gõ từ khóa để tìm trong bài viết và ảnh.</p>';
+        return;
+      }
+
+      if (!indexCache) {
+        resultsEl.innerHTML = '<p class="smodal-hint">Đang tải dữ liệu...</p>';
+        return;
+      }
+
+      var tokens = q.split(/\s+/).filter(Boolean);
+      var matches = indexCache.filter(function (item) {
+        return tokens.every(function (t) {
+          return item._norm.indexOf(t) !== -1;
+        });
+      });
+
+      if (!matches.length) {
+        resultsEl.innerHTML = '<p class="smodal-hint">Không tìm thấy kết quả phù hợp.</p>';
+        return;
+      }
+
+      var html = matches
+        .map(function (item) {
+          if (item.type === 'blog') {
+            return (
+              '<a class="smodal-item" href="' + esc(item.href) + '">' +
+              '<div class="smodal-item-body">' +
+              '<div class="smodal-item-top">' +
+              '<span class="smodal-badge">Blog</span>' +
+              (item.date ? '<span class="smodal-date">' + esc(item.date) + '</span>' : '') +
+              '</div>' +
+              '<div class="smodal-title">' + esc(item.title) + '</div>' +
+              (item.snippet ? '<div class="smodal-snippet">' + esc(item.snippet) + '</div>' : '') +
+              '</div>' +
+              '</a>'
+            );
+          }
+
+          var meta = [item.date, item.caption].filter(Boolean).join(' · ');
+          return (
+            '<a class="smodal-item has-thumb" href="' + esc(item.href) + '">' +
+            '<img class="smodal-thumb" src="' + esc(item.thumb) + '" alt="" loading="lazy" />' +
+            '<div class="smodal-item-body">' +
+            '<div class="smodal-item-top">' +
+            '<span class="smodal-badge is-gallery">Gallery</span>' +
+            (item.date ? '<span class="smodal-date">' + esc(item.date) + '</span>' : '') +
+            '</div>' +
+            '<div class="smodal-title">' + esc(item.title) + '</div>' +
+            (meta && item.title !== item.caption && item.caption
+              ? '<div class="smodal-snippet">' + esc(item.caption) + '</div>'
+              : '') +
+            '</div>' +
+            '</a>'
+          );
+        })
+        .join('');
+
+      resultsEl.innerHTML = '<div class="smodal-list">' + html + '</div>';
+    }
+
+    function updateActive(items) {
+      items.forEach(function (el, i) {
+        var isOn = i === activeIdx;
+        el.classList.toggle('is-active', isOn);
+        if (isOn) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () {
+        input.focus();
+      }, 10);
+      loadIndex().then(function () {
+        if (!modal.hidden) renderResults(input.value);
+      });
+    }
+
+    function closeModal() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#nav-search-btn')) {
+        openModal();
+      }
+    });
+    document.addEventListener('astro:before-preparation', closeModal);
+
+    input.addEventListener('input', function () {
+      if (!indexCache) {
+        renderResults(input.value);
+        loadIndex().then(function () {
+          renderResults(input.value);
+        });
+      } else {
+        renderResults(input.value);
+      }
+    });
+
+    modal.addEventListener('click', function (e) {
+      if (e.target.hasAttribute('data-smodal-close') || e.target.closest('button[data-smodal-close]')) {
+        closeModal();
+        return;
+      }
+      if (e.target.closest('.smodal-item')) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (modal.hidden) openModal();
+        else input.focus();
+        return;
+      }
+      if (modal.hidden) return;
+      if (e.key === 'Escape') {
+        closeModal();
+        return;
+      }
+      var items = Array.prototype.slice.call(resultsEl.querySelectorAll('.smodal-item'));
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % items.length;
+        updateActive(items);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        updateActive(items);
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        e.preventDefault();
+        items[activeIdx].click();
+      }
+    });
+  })();
+</script>
+
+<style is:global>
+  .smodal {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12vh 1rem 2rem;
+    box-sizing: border-box;
+  }
+  .smodal[hidden] {
+    display: none;
+  }
+  .smodal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 10, 18, 0.56);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .smodal-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+    max-height: 74vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+  .smodal-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .smodal-search-ic {
+    flex: 0 0 auto;
+    color: var(--faint);
+  }
+  .smodal-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 4px 0;
+  }
+  .smodal-input::placeholder {
+    color: var(--faint);
+  }
+  .smodal-input:focus {
+    outline: none;
+  }
+  .smodal-close {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 7px;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .smodal-close:hover {
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .smodal-body {
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+  .smodal-hint {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .smodal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .smodal-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 9px;
+    color: var(--ink);
+    transition: background-color 0.15s ease;
+  }
+  .smodal-item:hover,
+  .smodal-item.is-active {
+    background: var(--bg-subtle);
+  }
+  .smodal-thumb {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 7px;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-subtle);
+  }
+  .smodal-item-body {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .smodal-item-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2px;
+  }
+  .smodal-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-radius: 9999px;
+    padding: 1px 7px;
+  }
+  .smodal-date {
+    font-size: 11.5px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .smodal-title {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .smodal-snippet {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  @media (max-width: 540px) {
+    .smodal {
+      padding-top: 8vh;
+    }
+  }
+</style>

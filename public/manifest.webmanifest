@@ -1,7 +1,7 @@
 {
-  "name": "Tung's Archive",
-  "short_name": "Tung's Archive",
-  "description": "Một góc nhỏ trên internet, nơi mình chia sẻ những mảnh ghép cuộc sống.",
+  "name": "Tui là cục đá",
+  "short_name": "Cục đá",
+  "description": "",
   "lang": "vi",
   "icons": [
     { "src": "/icons/pwa_icon_128.png", "sizes": "128x128", "type": "image/png" },

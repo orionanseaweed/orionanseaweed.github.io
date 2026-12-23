@@ -1,5 +1,5 @@
 ---
-import { SITE, NAV } from '../consts';
+import { NAV } from '../consts';
 
 const path = Astro.url.pathname;
 function isActive(href: string) {
@@ -8,230 +8,207 @@ function isActive(href: string) {
 }
 ---
 
-<nav id="site-nav" class="site-nav" data-state="top">
-  <div class="nav-wrap">
-    <a class="nav-brand" href="/">{SITE.title}</a>
+<div class="nav-shell">
+  <nav class="nav" aria-label="Main navigation">
+    {
+      NAV.map((item, i) =>
+        i === 0 ? (
+          <a
+            href={item.href}
+            class="page-link__anchor nav-logo"
+            draggable="false"
+            aria-label={item.label}
+            title={item.label}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            <img
+              src="/img/logo-stone-64.png"
+              srcset="/img/logo-stone-64.png 1x, /img/logo-stone-128.png 2x"
+              alt=""
+              width="22"
+              height="22"
+              decoding="async"
+              draggable="false"
+            />
+          </a>
+        ) : (
+          <a
+            href={item.href}
+            class="page-link__anchor"
+            draggable="false"
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ),
+      )
+    }
 
-    <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="nav-menu">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="nav-tools">
+      <button
+        id="nav-search-btn"
+        class="nav-icon-btn"
+        type="button"
+        aria-label="Tìm kiếm (Ctrl+K)"
+        title="Tìm kiếm (Ctrl+K)"
+      >
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+      </button>
 
-    <ul id="nav-menu" class="nav-menu">
-      {
-        NAV.map((item) => (
-          <li>
-            <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>
-              <span>{item.label}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-</nav>
-
-<script>
-  const nav = document.getElementById('site-nav')!;
-  const toggle = nav.querySelector<HTMLButtonElement>('.nav-toggle')!;
-
-  const setState = () => {
-    nav.dataset.state = window.scrollY > 40 ? 'scrolled' : 'top';
-  };
-  setState();
-  window.addEventListener('scroll', setState, { passive: true });
-
-  const closeMenu = () => {
-    nav.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-  };
-  toggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', (e) => {
-    if (!nav.contains(e.target as Node)) closeMenu();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
-  });
-</script>
+      <button
+        id="theme-toggle"
+        class="nav-icon-btn"
+        type="button"
+        aria-label="Chuyển giao diện sáng / tối"
+        title="Sáng / Tối"
+      >
+        <svg class="ic-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-14.66 6.36-1.41 1.41m14.14-14.14-1.41 1.41"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+</div>
 
 <style>
-  .site-nav {
-    position: fixed;
+  .nav-shell {
+    position: sticky;
     top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 50;
-    font-family: var(--font-sans);
-    transition:
-      background-color 0.3s ease,
-      box-shadow 0.3s ease;
+    z-index: 10;
+    flex-shrink: 0;
+    height: var(--nav-height);
+    margin: 0 0 calc(var(--grid-size) * 1.5);
+    view-transition-name: site-nav;
   }
-  .nav-wrap {
+
+  .nav {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    max-width: 1170px;
-    margin: 0 auto;
-    padding: 0 1.25rem;
-    height: 56px;
-  }
-  @media (min-width: 768px) {
-    .nav-wrap {
-      height: 64px;
-    }
+    gap: var(--grid-size);
+    min-height: var(--nav-height);
+    line-height: var(--grid-size);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  .nav-brand {
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #fff;
-    font-size: 1.05rem;
-    transition: color 0.25s ease;
-  }
-
-  .nav-menu {
-    display: flex;
-    gap: 0;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .nav-link {
-    display: block;
-    padding: 0 18px;
-    color: #fff;
-    text-transform: uppercase;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    line-height: 56px;
-    transition: color 0.25s ease;
-  }
-  @media (min-width: 768px) {
-    .nav-link {
-      line-height: 64px;
-    }
-  }
-  .nav-link span {
-    position: relative;
-    display: inline-block;
-    line-height: 1;
-  }
-  .nav-link span::after {
+  /* Full-bleed paper strip behind the nav (keeps text readable over content) */
+  .nav::before {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -3px;
-    height: 2px;
-    background: currentColor;
-    border-radius: 2px;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(-50vw + 50%);
+    pointer-events: none;
+    background-color: var(--page-background);
+    background-image: var(--page-backdrop-noise);
+    background-size: 200px 200px;
+    background-attachment: fixed;
   }
-  .nav-link:hover span::after,
-  .nav-link:focus-visible span::after,
-  .nav-link.active span::after {
-    transform: scaleX(1);
-  }
-
-  /* Frosted bar once scrolled off the hero */
-  .site-nav[data-state='scrolled'] {
-    background: rgba(255, 255, 255, 0.9);
-    -webkit-backdrop-filter: saturate(180%) blur(12px);
-    backdrop-filter: saturate(180%) blur(12px);
-    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  }
-  .site-nav[data-state='scrolled'] .nav-brand,
-  .site-nav[data-state='scrolled'] .nav-link {
-    color: var(--color-ink);
-  }
-  .site-nav[data-state='scrolled'] .nav-brand:hover,
-  .site-nav[data-state='scrolled'] .nav-link:hover,
-  .site-nav[data-state='scrolled'] .nav-link.active {
-    color: var(--color-accent);
+  .nav::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    height: 10px;
+    inset-inline: calc(-50vw + 50%);
+    pointer-events: none;
+    background: linear-gradient(var(--nav-shadow), transparent);
   }
 
-  /* Hamburger */
-  .nav-toggle {
-    display: none;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .nav-toggle span {
-    width: 20px;
-    height: 2px;
-    border-radius: 2px;
-    background: #fff;
+  .page-link__anchor {
+    position: relative;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: var(--type-label);
+    font-weight: 500;
+    text-transform: uppercase;
+    text-decoration: none;
     transition:
-      background-color 0.3s ease,
-      transform 0.3s ease,
-      opacity 0.2s ease;
+      color var(--motion-feedback),
+      opacity var(--motion-press);
   }
-  .site-nav[data-state='scrolled'] .nav-toggle span {
-    background: var(--color-ink);
+  .page-link__anchor:first-child {
+    margin-right: auto;
   }
 
-  @media (max-width: 767px) {
-    .nav-toggle {
+  /* Stone logo instead of a text name */
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-logo img {
+    display: block;
+    width: 22px;
+    height: 22px;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-logo:is(:hover, :focus-visible) img {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  .page-link__anchor[aria-current] {
+    color: var(--nav-active-color);
+  }
+  .page-link__anchor:is(:hover, :focus-visible) {
+    color: var(--theme-color);
+  }
+  .page-link__anchor:active {
+    opacity: 0.65;
+  }
+
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: -6px;
+  }
+  .nav-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      color var(--motion-feedback),
+      background-color var(--motion-feedback);
+  }
+  .nav-icon-btn:hover,
+  .nav-icon-btn:focus-visible {
+    color: var(--theme-color);
+    background: var(--surface-hover);
+  }
+  .ic-sun {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .ic-moon {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .ic-sun {
+    display: block;
+  }
+
+  @media screen and (max-width: 480px) {
+    .nav {
+      gap: clamp(calc(var(--grid-size) / 2), 5vw, var(--grid-size));
+    }
+    .page-link__anchor {
       display: flex;
-    }
-    .nav-menu {
-      position: absolute;
-      top: 52px;
-      right: 12px;
-      width: 190px;
-      flex-direction: column;
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.16);
-      padding: 6px 0;
-      opacity: 0;
-      transform: scale(0.96);
-      transform-origin: top right;
-      pointer-events: none;
-      transition:
-        opacity 0.18s ease,
-        transform 0.18s ease;
-    }
-    .site-nav.open .nav-menu {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
-    }
-    .nav-link {
-      color: var(--color-ink);
-      line-height: 2.6;
-      padding: 4px 20px;
-      font-size: 13px;
-    }
-    .nav-link.active {
-      color: var(--color-accent);
-    }
-    .nav-link span::after {
-      display: none;
-    }
-    /* hamburger -> X */
-    .site-nav.open .nav-toggle span:nth-child(1) {
-      transform: translateY(6px) rotate(45deg);
-    }
-    .site-nav.open .nav-toggle span:nth-child(2) {
-      opacity: 0;
-    }
-    .site-nav.open .nav-toggle span:nth-child(3) {
-      transform: translateY(-6px) rotate(-45deg);
-    }
-    .site-nav.open .nav-toggle span {
-      background: var(--color-ink);
+      align-items: center;
+      min-height: var(--nav-height);
     }
   }
 </style>

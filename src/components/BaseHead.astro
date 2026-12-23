@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../consts';
 
 interface Props {
@@ -17,10 +18,44 @@ const ogImage = new URL(image, SITE.url);
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content={description} />
-<meta name="keywords" content={SITE.keywords} />
-<meta name="author" content={SITE.author} />
-<meta name="theme-color" content="#000000" />
+<meta name="robots" content="noindex, nofollow" />
+{description && <meta name="description" content={description} />}
+<meta name="theme-color" content="#ffffff" />
+
+<script is:inline>
+  (function () {
+    function getPreferredTheme() {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') return saved;
+      } catch (e) {}
+      // Default to the white paper look (like huozhi.im); dark only when chosen via the toggle.
+      return 'light';
+    }
+
+    document.documentElement.dataset.theme = getPreferredTheme();
+
+    if (!window.__themeTransitionBound) {
+      window.__themeTransitionBound = true;
+      document.addEventListener('astro:before-swap', function (e) {
+        if (e.newDocument && e.newDocument.documentElement) {
+          e.newDocument.documentElement.dataset.theme =
+            document.documentElement.dataset.theme || getPreferredTheme();
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#theme-toggle')) {
+          var root = document.documentElement;
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (err) {}
+        }
+      });
+    }
+  })();
+</script>
 
 <title>{pageTitle}</title>
 <link rel="canonical" href={canonical} />
@@ -36,19 +71,20 @@ const ogImage = new URL(image, SITE.url);
 <!-- Open Graph / Twitter -->
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:title" content={pageTitle} />
-<meta property="og:description" content={description} />
+{description && <meta property="og:description" content={description} />}
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:site_name" content={SITE.title} />
 <meta name="twitter:card" content="summary_large_image" />
 
-<!-- Fonts: Noto Sans (Vietnamese-ready) + Lora italic for meta -->
+<!-- Fonts: JetBrains Mono (same as huozhi.im, includes Vietnamese) + system sans -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=Lora:ital@1&family=Noto+Sans:wght@300;400;500;700&display=swap"
+  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
   rel="stylesheet"
 />
 
-<link rel="sitemap" href="/sitemap-index.xml" />
+<ClientRouter />
+
 <meta name="generator" content={Astro.generator} />

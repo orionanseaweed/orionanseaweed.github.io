@@ -7,56 +7,39 @@
 # Note: location (địa điểm) is intentionally kept in Vietnamese.
 # =====================================================================
 
-- id: trekking-2025
-  src: /img/gallery/2025-trekking.jpg
-  alt: "Trekking Ham Lon Mountain"
-  title: "Trekking Hàm Lợn"
-  caption: "Sau một thời gian dài hò hẹn, bọn tôi cuối cùng cũng đã đặt chân lên được Nóc nhà Thủ Đô :)"
-  date: "02/2025"
-  location: "Núi Hàm Lợn, Sóc Sơn, Hà Nội"
-  tags: [trekking, friends]
-
 - id: drx-2025
   src: /img/gallery/2025-DrX.jpg
   alt: "Lunar New Year wishes from Prof. X"
   title: "Lunar New Year Wishes from Prof. X"
   caption: ""
   date: "02/2025"
-  tags: [xPhO, PI]
 
 - id: ptpd-2024
   src: /img/gallery/2024-PTPD.jpg
   alt: "Khanh Chi with a cute picture book"
-  title: "Khanh Chi with a cute picture book"
-  caption: "We found an adorable picture book while organizing the shelves."
+  title: "Khánh Chi ở DiFi"
+  caption: ""
   date: "2024"
-  location: "D Free Book"
-  tags: [books, library]
 
 - id: gni-2024
   src: /img/gallery/2024-GNI.jpg
   alt: "Google News Initiative gift pack"
   title: "Google News Initiative Gift Pack"
-  caption: "A favorite challenge of mine, where I picked up valuable skills in information validation and verification."
+  caption: ""
   date: "2024"
-  tags: [achievement, skills]
 
 - id: xpho-mel-2024
   src: /img/gallery/2024-xPhO-&-MEL.jpg
   alt: "xPhO keychain and MEL lab notebook"
-  title: "My cherished xPhO keychain and MEL lab notebook"
+  title: "xPhO keychain and MEL notebook"
   caption: ""
   date: "2024"
-  tags: [MEL, HUST, xPhO]
 
 - id: tqb-lib-2023
   src: /img/gallery/2023-TQB-lib.jpg
-  alt: "Ta Quang Buu Library"
-  title: "Ta Quang Buu Library"
+  title: ""
   caption: "Thư viện Tạ Quang Bửu, được chụp từ toà C2 HUST vào một buổi chiều thí nghiệm Hoá Lý không thể nào mỏi hơn."
   date: "2023"
-  location: "Đại học Bách khoa Hà Nội"
-  tags: [school, library, HUST]
 
 - id: bach-khoa-cassava-2022
   src: /img/gallery/2022-shiro-neko.jpg
@@ -66,13 +49,10 @@
   date: "2022"
   credit_name: "Shiro Neko"
   credit_url: "https://www.facebook.com/neko.shirou"
-  tags: [artwork, HUST]
 
 - id: cam-sieu-choe-2018
   src: /img/gallery/2018-CSC.jpg
   alt: "Drawing of the Sieu Choe"
-  title: "Tùng, Zed & Cam"
-  caption: "Throwback to our lil' high school online grocery gang 📦"
+  title: "Đá, Zed & Cam"
+  caption: ""
   date: "2018"
-  location: "THPT Yên Thế, Bắc Giang"
-  tags: [high school, memories]

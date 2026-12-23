@@ -1,0 +1,84 @@
+---
+import { SITE, SOCIALS } from '../consts';
+---
+
+<footer class="site-footer">
+  <a href="#" class="footer__name" aria-label="Lên đầu trang" draggable="false">{SITE.handle}</a>
+  <div class="socials">
+    {
+      SOCIALS.map((s) => (
+        <a
+          class="socials__item"
+          href={s.href}
+          target={s.href.startsWith('mailto:') ? undefined : '_blank'}
+          rel="noopener noreferrer"
+          aria-label={s.name}
+          title={s.name}
+          draggable="false"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d={s.icon} />
+          </svg>
+        </a>
+      ))
+    }
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--grid-size);
+    margin-top: auto;
+    padding-top: var(--grid-size);
+    line-height: 32px;
+  }
+  .footer__name {
+    font: 500 var(--type-label) / 32px var(--font-mono);
+    color: inherit;
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      color var(--motion-feedback),
+      opacity var(--motion-press);
+  }
+  .footer__name:is(:hover, :focus-visible) {
+    color: var(--theme-color);
+  }
+  .footer__name:active {
+    opacity: 0.65;
+  }
+  .socials {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-right: -8px;
+  }
+  .socials__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-height: 32px;
+    line-height: 1;
+    color: var(--text-primary);
+    transition:
+      color var(--motion-feedback),
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .socials__item:is(:hover, :focus-visible) {
+    color: var(--theme-color);
+    transform: translateY(-1px) rotate(-6deg);
+  }
+  .socials__item svg {
+    display: block;
+  }
+  @media only screen and (max-width: 640px) {
+    .site-footer {
+      padding-top: 1rem;
+    }
+  }
+</style>

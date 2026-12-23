@@ -3,62 +3,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Offline">
-  <section class="fullscreen" style="background-image:url('/img/404-bg.jpg')">
-    <div class="fs-mask"></div>
-    <div class="fs-inner">
-      <h1>Offline</h1>
-      <p>There seems to be a network problem 😥</p>
-      <a class="fs-link" href="/">← Thử lại</a>
-    </div>
+  <section class="status-page font-mono">
+    <h2 class="overview-title">Offline</h2>
+    <p class="status-title">Hình như mạng đang có vấn đề 😥</p>
+    <p class="status-desc">Kiểm tra kết nối rồi thử lại nhé.</p>
+    <a class="status-link" href="/" data-astro-reload>← Thử lại</a>
   </section>
 </BaseLayout>
 
 <style>
-  .fullscreen {
-    position: relative;
-    min-height: 100vh;
-    background-color: #808080;
-    background-position: center;
-    background-size: cover;
-    display: grid;
-    place-items: center;
+  .status-page {
+    padding-top: var(--grid-size);
   }
-  .fs-mask {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-  }
-  .fs-inner {
-    position: relative;
-    text-align: center;
-    color: #fff;
-    padding: 1.5rem;
-  }
-  .fs-inner h1 {
-    font-size: 56px;
+  .status-title {
     margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: var(--grid-size);
   }
-  .fs-inner p {
-    font-size: 20px;
-    font-weight: 300;
-    margin: 0.5rem 0 1.5rem;
+  .status-desc {
+    margin: 0 0 var(--grid-size);
+    font-size: var(--type-description);
+    line-height: var(--grid-size);
+    color: var(--text-muted);
   }
-  .fs-link {
-    display: inline-block;
-    color: #fff;
+  .status-link {
+    font-size: var(--type-label);
     text-transform: uppercase;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 999px;
-    padding: 8px 20px;
     transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
+      color var(--motion-feedback),
+      opacity var(--motion-press);
   }
-  .fs-link:hover {
-    background: #fff;
-    color: var(--color-ink);
+  .status-link:hover,
+  .status-link:focus-visible {
+    color: var(--theme-color);
+  }
+  .status-link:active {
+    opacity: 0.65;
   }
 </style>

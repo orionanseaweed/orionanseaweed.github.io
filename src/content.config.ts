@@ -14,8 +14,8 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     subtitle: optionalText,
+    series: optionalText,
     date: z.coerce.date(),
-    author: z.string().default('Kane'),
     tags: z.array(z.string()).default([]),
     /** Post language — powers the blog language filter. */
     lang: z.enum(['vi', 'en']).default('vi'),
@@ -35,7 +35,7 @@ const gallery = defineCollection({
   schema: z.object({
     src: z.string(),
     alt: z.string().optional(),
-    title: z.string(),
+    title: z.string().default(''),
     caption: z.string().optional(),
     date: z.string().optional(),
     location: z.string().optional(),

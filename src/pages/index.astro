@@ -1,88 +1,250 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import SocialLinks from '../components/SocialLinks.astro';
-import { SITE } from '../consts';
 ---
 
-<BaseLayout>
-  <Hero title={SITE.title} image="/img/home-bg.jpg" big />
-
-  <section class="about">
-    <div class="about-text">
-      <p>
-        Nhân một ngày hè thảnh thơi, em website lỏ này đã được ra đời.
-        Mục đích mình tạo ra em nó rất đơn giản: để lưu trữ kỷ niệm  —
-        về bạn bè, về một chuyến đi,
-        hoặc là về một khoảnh khắc linh tinh nào đó mà sợ một ngày mình quên mất.
-      </p>
-
-      <p>
-        Ở đây đang có độ riêng tư vừa phải (do chưa ai biết đến),
-        nên mình dễ văn vở mất kiểm soát hơn và khá thoải mái.
-        Mong là mình sẽ chăm chỉ cập nhật em nó thường xuyên :) 
-      </p>
+<BaseLayout pageTransition={false} rootClass="is-home">
+  <div class="home-story">
+    <div class="home-intro">
+      <div class="about">
+        <p class="ink-text">Siêu cấp <b>cục đá</b>, 90% cơ thể là ngủ.</p>
+      </div>
     </div>
 
-    <aside class="about-social">
-      <h5 class="about-social-title">Social Media</h5>
-      <SocialLinks />
-    </aside>
-  </section>
+    <div class="home-entries">
+      <div class="sketch-stage">
+        <img
+          src="/img/home-awake.png"
+          alt="Bật đèn lên là cực kì tức giận"
+          class="home-sketch sketch-awake"
+          loading="eager"
+          draggable="false"
+        />
+        <img
+          src="/img/home-sleep.png"
+          alt="Đang ngủ zzz"
+          class="home-sketch sketch-sleep"
+          loading="eager"
+          draggable="false"
+        />
+        <img src="/img/home-z1.png" alt="" aria-hidden="true" class="sleep-z z1" loading="eager" draggable="false" />
+        <img src="/img/home-z2.png" alt="" aria-hidden="true" class="sleep-z z2" loading="eager" draggable="false" />
+        <img src="/img/home-z3.png" alt="" aria-hidden="true" class="sleep-z z3" loading="eager" draggable="false" />
+      </div>
+    </div>
+  </div>
 </BaseLayout>
 
+<script>
+  // Ink spotlight that follows the cursor across the bio text (like huozhi.im).
+  const w = window as Window & { __inkBound?: boolean };
+  if (!w.__inkBound) {
+    w.__inkBound = true;
+    let raf = 0;
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const el = document.querySelector<HTMLElement>('.about .ink-text');
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          const pad = 32;
+          const inside =
+            e.clientX >= r.left - pad &&
+            e.clientX <= r.right + pad &&
+            e.clientY >= r.top - pad &&
+            e.clientY <= r.bottom + pad;
+          el.style.setProperty('--ink-x', inside ? `${e.clientX - r.left}px` : '-999px');
+          el.style.setProperty('--ink-y', inside ? `${e.clientY - r.top}px` : '50%');
+        });
+      },
+      { passive: true },
+    );
+  }
+</script>
+
 <style>
+  .home-story {
+    --home-drop: clamp(16px, 4svh, 40px);
+  }
+
+  .home-intro {
+    display: flex;
+    align-items: flex-start;
+    padding-top: var(--home-drop);
+  }
+
+  /* Bio */
   .about {
-    max-width: 60rem;
-    margin: 0 auto;
-    padding: 2.5rem 1.25rem 3.5rem;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: var(--grid-size);
   }
-  @media (min-width: 768px) {
-    .about {
-      grid-template-columns: minmax(0, 1fr) 210px;
-      gap: 3rem;
-      align-items: start;
+  .about p {
+    margin: 0;
+    line-height: var(--grid-size);
+    cursor: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")
+        8 8,
+      auto;
+  }
+  .about b {
+    font-weight: 600;
+  }
+
+  .ink-text {
+    --ink-x: -999px;
+    --ink-y: 50%;
+    --ink-color: var(--theme-color);
+    --ink-core-size: 0.75em;
+    --ink-fade-size: 1.15em;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-image: radial-gradient(
+      circle at var(--ink-x) var(--ink-y),
+      var(--ink-color) 0,
+      var(--ink-color) var(--ink-core-size),
+      var(--ink-base-color) var(--ink-fade-size)
+    );
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .about .ink-text {
+      animation: about-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+    }
+  }
+  @keyframes about-settle {
+    0% {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      filter: none;
+      transform: none;
     }
   }
 
-  .about-text {
-    text-align: justify;
-    font-size: 15px;
+  /* Illustration: grid shows through, except under the head/body + blanket */
+  .home-entries {
+    display: flex;
+    justify-content: center;
+    margin: calc(var(--grid-size) / 2) auto clamp(18px, 4.8svh, 48px);
+    width: 100%;
   }
-  .about-text p {
-    margin: 1.4rem 0;
+  .sketch-stage {
+    position: relative;
+    width: min(100%, 430px);
+    aspect-ratio: 1 / 1;
   }
-  .about-text p:first-child {
-    margin-top: 0;
+  .sketch-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--page-background);
+    -webkit-mask: url('/img/home-awake-mask.png') center / 100% 100% no-repeat;
+    mask: url('/img/home-awake-mask.png') center / 100% 100% no-repeat;
+    pointer-events: none;
   }
-  .about-text a {
-    color: var(--color-link);
-    transition: color 0.2s ease;
+  :global(:root[data-theme='dark']) .sketch-stage::before {
+    -webkit-mask-image: url('/img/home-sleep-mask.png');
+    mask-image: url('/img/home-sleep-mask.png');
   }
-  .about-text a:hover,
-  .about-text a:focus {
-    color: var(--color-link-dark);
-    text-decoration: underline;
+  .home-sketch {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    user-select: none;
+    pointer-events: none;
+  }
+  .sketch-awake {
+    mix-blend-mode: multiply;
+    filter: contrast(1.08);
+  }
+  .sketch-sleep,
+  .sleep-z {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .sketch-awake {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .sketch-sleep {
+    display: block;
+    filter: invert(1) contrast(1.08) brightness(0.92);
+    mix-blend-mode: screen;
+  }
+  :global(:root[data-theme='dark']) .sleep-z {
+    display: block;
+    position: absolute;
+    height: auto;
+    margin: 0;
+    pointer-events: none;
+    user-select: none;
+    filter: invert(1) contrast(1.08) brightness(0.92);
+    mix-blend-mode: screen;
+    animation: zFloat 3s ease-in-out infinite;
+  }
+  .z1 {
+    left: 55.86%;
+    top: 20.9%;
+    width: 4.88%;
+    animation-delay: 0s;
+  }
+  .z2 {
+    left: 60.74%;
+    top: 17.77%;
+    width: 4.69%;
+    animation-delay: 0.55s;
+  }
+  .z3 {
+    left: 65.63%;
+    top: 15.23%;
+    width: 5.47%;
+    animation-delay: 1.1s;
+  }
+  @keyframes zFloat {
+    0% {
+      opacity: 0;
+      transform: translate(0, 6px) scale(0.86) rotate(-4deg);
+    }
+    22% {
+      opacity: 0.92;
+      transform: translate(2px, 0) scale(1) rotate(0deg);
+    }
+    72% {
+      opacity: 0.85;
+      transform: translate(5px, -8px) scale(1.03) rotate(3deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(8px, -14px) scale(0.96) rotate(5deg);
+    }
   }
 
-  .about-social-title {
-    margin: 0 0 1rem;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-muted);
-    font-weight: 700;
-  }
-  @media (min-width: 768px) {
-    .about-social {
-      border-left: 1px solid #eee;
-      padding-left: 2rem;
+  @media screen and (max-width: 480px) {
+    .about p {
+      text-wrap: pretty;
+      line-height: 22px;
     }
-    .about-social-title {
-      padding-top: 0.2rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ink-text {
+      color: var(--ink-base-color);
+      -webkit-text-fill-color: currentColor;
+      background: none;
+    }
+    :global(:root[data-theme='dark']) .sleep-z {
+      animation: none;
+      opacity: 0.9;
     }
   }
 </style>

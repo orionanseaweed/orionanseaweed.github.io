@@ -12,262 +12,214 @@ interface Props {
 }
 
 const { post, headings = [], prev, next } = Astro.props;
-const { title, subtitle, date, tags, headerImg, headerMask = 0.4, catalog } = post.data;
+const { title, subtitle, date, headerImg, catalog, lang } = post.data;
 
-const fmtDate = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-}).format(date);
-
+const fmtDate = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(date);
 const toc = catalog ? headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
 ---
 
 <BaseLayout title={title} description={subtitle || SITE.description} image={headerImg} article>
-  <header class="post-hero" style={`background-image:url('${headerImg || SITE.defaultHeader}')`}>
-    <div class="post-hero-mask" style={`--mask:${headerMask}`}></div>
-    <div class="post-hero-inner">
-      {
-        tags.length > 0 && (
-          <div class="post-hero-tags">
-            {tags.map((t) => (
-              <a class="hero-tag" href="/blog/">
-                {t}
-              </a>
-            ))}
-          </div>
-        )
-      }
-      <h1 class="post-hero-title">{title}</h1>
-      {subtitle && <p class="post-hero-sub">{subtitle}</p>}
-      <span class="post-hero-meta">{fmtDate}</span>
-    </div>
-  </header>
-
-  <article class:list={['post-shell', { 'has-toc': toc.length > 0 }]}>
-    <div class="post-column">
-      <div class="post-body">
-        <slot />
-      </div>
-
-      {
-        (prev || next) && (
-          <nav class="pager">
-            {prev ? (
-              <a class="pager-link prev" href={`/blog/${prev.id}/`}>
-                <span class="pager-dir">← Bài trước</span>
-                <span class="pager-title">{prev.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <a class="pager-link next" href={`/blog/${next.id}/`}>
-                <span class="pager-dir">Bài sau →</span>
-                <span class="pager-title">{next.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )}
-          </nav>
-        )
-      }
-    </div>
+  <article class="blog-post" lang={lang}>
+    <header class="blog-post__header">
+      <a class="blog-post__back overview-title" href="/blog/" data-vt-dir="backward">
+        <svg class="chevron-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M10 3.5 5.5 8l4.5 4.5"></path>
+        </svg>
+        Blog
+      </a>
+      <h1 class="blog-post__title">{title}</h1>
+      <time class="blog-post__date" datetime={date.toISOString()}>{fmtDate}</time>
+    </header>
 
     {
       toc.length > 0 && (
-        <aside class="post-toc">
-          <p class="toc-title">MỤC LỤC</p>
-          <ul>
-            {toc.map((h) => (
-              <li class:list={[`toc-d${h.depth}`]}>
-                <a href={`#${h.slug}`}>{h.text}</a>
-              </li>
-            ))}
-          </ul>
+        <aside class="post-toc font-mono" aria-label="Mục lục">
+          <div class="post-toc__inner">
+            <p class="post-toc__title">Mục lục</p>
+            <ul>
+              {toc.map((h) => (
+                <li class:list={[`toc-d${h.depth}`]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
+      )
+    }
+
+    <div class="blog-post__content">
+      <slot />
+    </div>
+
+    {
+      (prev || next) && (
+        <nav class="post-nav font-mono" aria-label="Điều hướng bài viết">
+          <div class="post-nav__slot">
+            {prev && (
+              <a href={`/blog/${prev.id}/`} data-vt-dir="backward">
+                <span class="post-nav__dir">← Cũ hơn</span>
+                <span class="post-nav__label">{prev.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="post-nav__slot is-next">
+            {next && (
+              <a href={`/blog/${next.id}/`} data-vt-dir="forward">
+                <span class="post-nav__dir">Mới hơn →</span>
+                <span class="post-nav__label">{next.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
       )
     }
   </article>
 </BaseLayout>
 
 <style>
-  .post-hero {
+  .blog-post {
     position: relative;
-    background-color: #808080;
-    background-position: center center;
-    background-size: cover;
-    background-repeat: no-repeat;
   }
-  .post-hero-mask {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, var(--mask, 0.4));
-  }
-  .post-hero-inner {
+
+  .blog-post__header {
     position: relative;
-    max-width: var(--container-content);
-    margin: 0 auto;
-    padding: 8rem 1.25rem 3.5rem;
-    color: #fff;
-  }
-  @media (min-width: 768px) {
-    .post-hero-inner {
-      padding: 10rem 1.25rem 6rem;
-    }
-  }
-  .post-hero-tags {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 1rem;
+    flex-direction: column;
   }
-  .hero-tag {
-    display: inline-block;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 999px;
-    padding: 1px 12px;
-    color: #fff;
-    font-size: 12px;
-    line-height: 22px;
+  .blog-post__back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 2px;
+    margin-bottom: var(--grid-size);
+    color: var(--text-muted);
     transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
+      color var(--motion-feedback),
+      opacity var(--motion-press);
   }
-  .hero-tag:hover {
-    background: rgba(255, 255, 255, 0.4);
-  }
-  .post-hero-title {
-    margin: 0 0 0.6rem;
-    font-size: 30px;
-    line-height: 1.2;
-    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
-  }
-  @media (min-width: 768px) {
-    .post-hero-title {
-      font-size: 48px;
+  @media (hover: hover) {
+    .blog-post__back:hover {
+      color: var(--theme-color);
     }
   }
-  .post-hero-sub {
-    margin: 0 0 1rem;
-    font-weight: 300;
-    font-size: 18px;
+  .blog-post__back:focus-visible {
+    color: var(--theme-color);
   }
-  @media (min-width: 768px) {
-    .post-hero-sub {
-      font-size: 24px;
-    }
+  .blog-post__back:active {
+    opacity: 0.65;
   }
-  .post-hero-meta {
+  .chevron-icon {
     display: block;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 300;
-    font-size: 17px;
-    opacity: 0.95;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .post-shell {
-    max-width: var(--container-content);
-    margin: 0 auto;
-    padding: 2.5rem 1.25rem 1rem;
+  .blog-post__title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: calc(var(--grid-size) * 2);
+    text-wrap: balance;
   }
-  /* On wide screens, float the TOC to the left of a still-centered column. */
-  @media (min-width: 1200px) {
-    .post-shell.has-toc {
-      max-width: 78rem;
-      display: grid;
-      grid-template-columns: 200px minmax(0, var(--container-content));
-      justify-content: center;
-      gap: 2.5rem;
-    }
-    .post-shell.has-toc .post-column {
-      grid-column: 2;
-    }
-    .post-shell.has-toc .post-toc {
-      grid-column: 1;
-      grid-row: 1;
-    }
+  .blog-post__date {
+    font-size: var(--type-meta);
+    line-height: var(--grid-size);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
   }
 
+  /* Table of contents floats in the left margin on wide screens */
   .post-toc {
     display: none;
   }
-  @media (min-width: 1200px) {
+  @media (min-width: 1140px) {
     .post-toc {
       display: block;
-      position: sticky;
-      top: 90px;
-      align-self: start;
-      font-size: 13px;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: calc(100% + var(--grid-size) * 2);
+      width: 200px;
     }
-    .toc-title {
-      margin: 0 0 0.5rem;
-      font-weight: 700;
-      color: var(--color-muted);
-      letter-spacing: 0.5px;
+    .post-toc__inner {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--grid-size));
+    }
+    .post-toc__title {
+      margin: 0 0 calc(var(--grid-size) / 2);
+      font-size: var(--type-label);
+      line-height: var(--grid-size);
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
     .post-toc ul {
-      list-style: none;
       margin: 0;
       padding: 0;
-      border-left: 1px solid #eee;
+      list-style: none;
     }
     .post-toc li a {
       display: block;
-      padding: 4px 0 4px 12px;
-      color: var(--color-muted);
-      line-height: 1.4;
-      transition: color 0.2s ease;
+      padding: 2px 0;
+      font-size: var(--type-label);
+      line-height: 20px;
+      color: var(--text-muted);
+      transition: color var(--motion-feedback);
     }
     .post-toc li a:hover {
-      color: var(--color-accent);
+      color: var(--theme-color);
     }
-    .toc-d3 a {
-      padding-left: 24px;
-      font-size: 12px;
+    .post-toc .toc-d3 a {
+      padding-left: calc(var(--grid-size) / 2);
     }
   }
 
-  .pager {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin: 3rem 0 1rem;
+  /* Prev / next */
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-size);
+    margin-bottom: var(--grid-size);
   }
-  .pager-link {
+  .post-nav__slot a {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 12px 18px;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    max-width: 48%;
+    gap: 0;
     transition:
-      color 0.2s ease,
-      background-color 0.2s ease,
-      border-color 0.2s ease;
+      color var(--motion-feedback),
+      opacity var(--motion-press);
   }
-  .pager-link.next {
+  .post-nav__slot a:hover,
+  .post-nav__slot a:focus-visible {
+    color: var(--theme-color);
+  }
+  .post-nav__slot a:active {
+    opacity: 0.65;
+  }
+  .post-nav__slot.is-next {
     text-align: right;
-    margin-left: auto;
   }
-  .pager-link:hover {
-    color: #fff;
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-  .pager-dir {
+  .post-nav__dir {
+    font-size: var(--type-label);
+    line-height: var(--grid-size);
     text-transform: uppercase;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    color: var(--text-muted);
   }
-  .pager-title {
-    font-size: 14px;
-    color: var(--color-muted);
+  .post-nav__label {
+    font-size: var(--type-description);
+    line-height: var(--grid-size);
   }
-  .pager-link:hover .pager-title {
-    color: rgba(255, 255, 255, 0.9);
+  @media (max-width: 480px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .post-nav__slot.is-next {
+      text-align: left;
+    }
   }
 </style>

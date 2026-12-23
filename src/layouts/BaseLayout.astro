@@ -2,15 +2,21 @@
 import '../styles/global.css';
 import BaseHead from '../components/BaseHead.astro';
 import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   article?: boolean;
+  /** Set false on the Home page so it animates as the root layer. */
+  pageTransition?: boolean;
+  /** Extra class on the centered column (e.g. 'is-home'). */
+  rootClass?: string;
 }
 
-const { title, description, image, article } = Astro.props;
+const { title, description, image, article, pageTransition = true, rootClass } = Astro.props;
 ---
 
 <!doctype html>
@@ -19,18 +25,159 @@ const { title, description, image, article } = Astro.props;
     <BaseHead title={title} description={description} image={image} article={article} />
   </head>
   <body>
-    <Nav />
-    <main>
-      <slot />
-    </main>
+    <div class:list={['root', rootClass]}>
+      <Nav />
+      <main data-vt-page={pageTransition ? Astro.url.pathname : undefined}>
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <SearchModal />
+
+    <script>
+      import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+      type VtKind = 'enter' | 'exit' | 'forward' | 'backward';
+
+      interface RouteInfo {
+        isHome: boolean;
+        section: number;
+        depth: number;
+      }
+
+      const w = window as Window & { __vtControllerInit?: boolean };
+      if (!w.__vtControllerInit) {
+        w.__vtControllerInit = true;
+
+        const normalizePath = (pathname: string): string => {
+          const stripped = pathname.replace(/\/+$/, '');
+          return stripped === '' ? '/' : stripped;
+        };
+
+        const getRouteInfo = (pathname: string): RouteInfo => {
+          const p = normalizePath(pathname);
+          if (p === '/') return { isHome: true, section: 0, depth: 0 };
+          if (p === '/blog') return { isHome: false, section: 1, depth: 1 };
+          if (p.startsWith('/blog/')) return { isHome: false, section: 1, depth: 2 };
+          if (p === '/gallery') return { isHome: false, section: 2, depth: 1 };
+          if (p.startsWith('/gallery/')) return { isHome: false, section: 2, depth: 2 };
+          return { isHome: false, section: 99, depth: p.slice(1).split('/').filter(Boolean).length };
+        };
+
+        const computeTransitionKind = (
+          fromUrl: URL,
+          toUrl: URL,
+          direction: string,
+          sourceElement: Element | null | undefined,
+        ): VtKind => {
+          const from = getRouteInfo(fromUrl.pathname);
+          const to = getRouteInfo(toUrl.pathname);
+
+          if (from.isHome && !to.isHome) return 'enter';
+          if (!from.isHome && to.isHome) return 'exit';
+
+          const explicit = sourceElement?.closest?.('[data-vt-dir]')?.getAttribute('data-vt-dir');
+          if (explicit === 'forward' || explicit === 'backward') return explicit;
+
+          if (from.section !== to.section) return to.section > from.section ? 'forward' : 'backward';
+          if (from.depth !== to.depth) return to.depth > from.depth ? 'forward' : 'backward';
+
+          return direction === 'back' ? 'backward' : 'forward';
+        };
+
+        const clearVtAttrs = () => {
+          document.documentElement.removeAttribute('data-vt');
+          document.documentElement.removeAttribute('data-vt-new');
+        };
+
+        let activeSeq = 0;
+        let pending: { seq: number; kind: VtKind } | null = null;
+
+        // Clicking a link to the current page (or "#"): smooth-scroll to top instead of re-navigating.
+        document.addEventListener(
+          'click',
+          (ev) => {
+            if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;
+            const raw = ev.composed ? ev.composedPath()[0] : ev.target;
+            if (!(raw instanceof Element)) return;
+            const link = raw.closest('a');
+            if (!link || !link.href || link.hasAttribute('download')) return;
+            if (link.target && link.target !== '_self') return;
+            if (link.dataset.astroReload !== undefined) return;
+
+            let dest: URL;
+            try {
+              dest = new URL(link.href, location.href);
+            } catch {
+              return;
+            }
+            if (dest.origin !== location.origin) return;
+
+            if (
+              normalizePath(dest.pathname) === normalizePath(location.pathname) &&
+              dest.search === location.search &&
+              !dest.hash
+            ) {
+              ev.preventDefault();
+              if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          },
+          true,
+        );
+
+        document.addEventListener('astro:before-preparation', (rawEv) => {
+          const ev = rawEv as TransitionBeforePreparationEvent;
+          const seq = ++activeSeq;
+          pending = { seq, kind: computeTransitionKind(ev.from, ev.to, ev.direction, ev.sourceElement) };
+          ev.signal?.addEventListener(
+            'abort',
+            () => {
+              if (activeSeq === seq) {
+                clearVtAttrs();
+                pending = null;
+              }
+            },
+            { once: true },
+          );
+        });
+
+        document.addEventListener('astro:after-preparation', () => {
+          if (!pending || pending.seq !== activeSeq) return;
+          document.documentElement.setAttribute('data-vt', pending.kind);
+          document.documentElement.removeAttribute('data-vt-new');
+        });
+
+        document.addEventListener('astro:before-swap', (rawEv) => {
+          const ev = rawEv as TransitionBeforeSwapEvent;
+          if (!pending) return;
+          const state = pending;
+          // Astro replaces <html> attributes with the new document's, so tag the new one too.
+          const newRoot = ev.newDocument?.documentElement;
+          if (newRoot) {
+            newRoot.setAttribute('data-vt', state.kind);
+            newRoot.setAttribute('data-vt-new', '');
+          }
+          const cleanup = () => {
+            if (activeSeq === state.seq) {
+              clearVtAttrs();
+              pending = null;
+            }
+          };
+          if (ev.viewTransition?.finished) ev.viewTransition.finished.finally(cleanup);
+          else requestAnimationFrame(() => requestAnimationFrame(cleanup));
+        });
+      }
+    </script>
 
     <script is:inline>
       // Register the service worker only in production (skip localhost dev).
       if (
+        !window.__swRegistered &&
         'serviceWorker' in navigator &&
         location.hostname !== 'localhost' &&
         location.hostname !== '127.0.0.1'
       ) {
+        window.__swRegistered = true;
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         });
@@ -38,3 +185,24 @@ const { title, description, image, article } = Astro.props;
     </script>
   </body>
 </html>
+
+<style>
+  .root {
+    /* No z-index here: keeps the Home sketch's mix-blend-mode blending with the grid */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 600px;
+    max-width: 100%;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 0 var(--page-inline-padding) calc(var(--grid-size) * 2);
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-width: 0;
+  }
+</style>

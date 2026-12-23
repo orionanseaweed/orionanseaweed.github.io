@@ -1,5 +1,5 @@
 /* ============================================================
- * sw.js — lightweight service worker for Tung's Archive
+ * sw.js — lightweight service worker for Tui là cục đá
  * ------------------------------------------------------------
  * Strategy:
  *   - HTML navigations  -> network-first (always fresh, falls back
@@ -8,7 +8,7 @@
  * Bump CACHE_VERSION to invalidate old caches after a big change.
  * ============================================================ */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v7';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const PAGES_CACHE = `pages-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline/';

@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://orionanseaweed.github.io/sitemap-index.xml
+Disallow: /
