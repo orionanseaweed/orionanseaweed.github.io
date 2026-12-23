@@ -7,7 +7,7 @@
 export const SITE = {
   title: 'Tui là cục đá',
   /** Used in <title> as the site/brand name. */
-  seoTitle: 'Tui là cục đá',
+  seoTitle: 'kzvqmxpwjrtb',
   description: '',
   keywords: '',
   /** Canonical origin (no trailing slash). Keep in sync with astro.config.mjs. */

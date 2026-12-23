@@ -150,10 +150,10 @@ function isActive(href: string) {
     display: block;
     width: 22px;
     height: 22px;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity var(--motion-feedback);
   }
   .nav-logo:is(:hover, :focus-visible) img {
-    transform: rotate(-10deg) scale(1.08);
+    opacity: 0.75;
   }
   .page-link__anchor[aria-current] {
     color: var(--nav-active-color);

@@ -65,13 +65,10 @@ import { SITE, SOCIALS } from '../consts';
     min-height: 32px;
     line-height: 1;
     color: var(--text-primary);
-    transition:
-      color var(--motion-feedback),
-      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color var(--motion-feedback);
   }
   .socials__item:is(:hover, :focus-visible) {
     color: var(--theme-color);
-    transform: translateY(-1px) rotate(-6deg);
   }
   .socials__item svg {
     display: block;
